@@ -1,0 +1,16 @@
+Python: 3.11 (disarankan; sesuaikan dengan versi lingkungan eksekusi)
+Core:
+- numpy
+- pandas
+- scipy
+- scikit-learn
+- matplotlib
+- seaborn
+Notebook: jupyterlab, ipykernel
+Hyperparameter tuning M6: optuna
+File spreadsheet: openpyxl
+
+Instalasi lengkap: pip install -r requirements.txt
+Versi paket aktual dapat dicatat dengan:
+python --version
+pip freeze > reproducibility/pip-freeze.txt

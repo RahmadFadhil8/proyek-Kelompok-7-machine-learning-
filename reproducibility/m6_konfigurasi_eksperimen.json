@@ -1,0 +1,33 @@
+{
+  "model_final": "Baseline A",
+  "parameter": {
+    "algo": "kmeans",
+    "n_gen": 2000,
+    "korelasi": null,
+    "n_pc": 20,
+    "whiten": false,
+    "K": 4,
+    "init": "k-means++",
+    "n_init": 10
+  },
+  "n_trials": 60,
+  "seed": 42,
+  "seed_tuning": 42,
+  "seeds_konfirmasi": [
+    7,
+    13,
+    21
+  ],
+  "n_dev": 496,
+  "n_test": 125,
+  "menit_tuning": {
+    "K-Means": 6.936823847300002,
+    "Gaussian Mixture": 7.664895848633334,
+    "Agglomerative": 4.763896160883337
+  },
+  "versi": {
+    "python": "3.13.18",
+    "sklearn": "1.6.1",
+    "optuna": "5.1.0"
+  }
+}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Generated outputs / models
+outputs/
+artifacts/
+models/*.pkl
+models/*.joblib
+*.joblib
+*.pkl
+
+# Local environment and logs
+.env
+.DS_Store
+Thumbs.db
+*.log
+
+# Temporary files
+tmp/
+temp/

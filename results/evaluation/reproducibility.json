@@ -1,0 +1,17 @@
+{
+  "python": "3.11.5",
+  "os": "Windows-10-10.0.26300-SP0",
+  "seed": 42,
+  "versi": {
+    "numpy": "2.2.5",
+    "pandas": "2.2.3",
+    "sklearn": "1.6.1",
+    "scipy": "1.15.2",
+    "matplotlib": "3.11.2"
+  },
+  "sha256": {
+    "GDSC_DATASET.csv": "1f6e5588b004153e7ae8a35bd3ad1b15ca1ddf2016738b6afb796874f844770a",
+    "CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz": "612d2e6087364fa89d57e22676a1429f58fa3bf001dfbbe1b16addb9102c651b"
+  },
+  "ARI_latih_ulang": 1.0
+}

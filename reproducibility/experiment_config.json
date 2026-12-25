@@ -1,0 +1,45 @@
+{
+  "project_id": "B15",
+  "random_state": 42,
+  "test_size": 0.2,
+  "development_samples": 496,
+  "locked_test_samples": 125,
+  "cv": {
+    "type": "StratifiedKFold",
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "expression": {
+    "active_gene_tpm_threshold": 1,
+    "active_gene_min_sample_fraction": 0.1,
+    "transform": "log2(TPM+1)",
+    "top_variable_genes": 2000,
+    "scaler": "StandardScaler",
+    "pca_components": 20
+  },
+  "baseline": {
+    "algorithm": "KMeans",
+    "n_clusters": 4,
+    "init": "k-means++",
+    "n_init": 10,
+    "random_state": 42
+  },
+  "candidates": [
+    "AgglomerativeClustering-Ward",
+    "DBSCAN",
+    "GaussianMixture",
+    "AgglomerativeClustering-Single"
+  ],
+  "drug_response": {
+    "measure": "LN_IC50",
+    "role": "downstream_analysis_only",
+    "grouping_key": "DRUG_ID"
+  },
+  "notes": [
+    "Development/test split is stratified by tissue label.",
+    "Locked test set must not be used for model selection.",
+    "DBSCAN does not use a predefined k.",
+    "Milestone notebooks may define additional seed sets and tuning search spaces."
+  ]
+}

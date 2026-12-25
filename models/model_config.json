@@ -1,0 +1,15 @@
+{
+  "model_final": "Baseline A",
+  "parameter": {
+    "algo": "kmeans",
+    "n_gen": 2000,
+    "korelasi": null,
+    "n_pc": 20,
+    "whiten": false,
+    "K": 4,
+    "init": "k-means++",
+    "n_init": 10
+  },
+  "K_FINAL": 4,
+  "seed": 42
+}
