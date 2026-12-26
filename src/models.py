@@ -4,6 +4,10 @@ import numpy as np
 from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
 from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import NearestNeighbors
+from sklearn.decomposition import PCA
+from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import (silhouette_score, davies_bouldin_score, calinski_harabasz_score,
+                             adjusted_rand_score, normalized_mutual_info_score)
 from scipy.spatial.distance import cdist
 
 
@@ -78,7 +82,10 @@ MIN_SAMPLES_DB = 10   # ASUMSI: minimal 10 tetangga
 def eps_knee(P, min_samples=MIN_SAMPLES_DB):
     d = np.sort(NearestNeighbors(n_neighbors=min_samples).fit(P).kneighbors(P)[0][:, -1])
     x = np.linspace(0, 1, len(d))
-    y = (d - d.min()) / (d.max() - d.min())
+    span = d.max() - d.min()
+    if span == 0:
+        return float(d[0])
+    y = (d - d.min()) / span
     return float(d[np.argmax(x - y)])
 
 
@@ -111,3 +118,94 @@ def ruang(T, npc):
 
 def buat_label(metode, T, k, npc):
     return bagi_klaster(metode, ruang(T, npc), k)
+
+class ClusteringCVRunner:
+    """Mesin 5-fold CV clustering dengan preprocessing dan PCA fit hanya pada fold latih.
+
+    X berisi TPM mentah (sampel x gen); dev/test adalah indeks baris X.
+    Label jaringan hanya digunakan untuk stratifikasi dan evaluasi eksternal.
+    """
+    def __init__(self, X, jaringan, dev, test, n_gen=2000, n_fold=5,
+                 seed=42, n_components=50, min_samples_db=10):
+        from src.data_preprocessing import Transformasi
+        self.Transformasi = Transformasi
+        self.X = np.asarray(X, dtype=np.float32)
+        self.jaringan = np.asarray(jaringan)
+        self.dev = np.asarray(dev, dtype=int)
+        self.test = np.asarray(test, dtype=int)
+        self.n_gen = int(n_gen)
+        self.n_fold = int(n_fold)
+        self.seed = int(seed)
+        self.n_components = int(n_components)
+        self.min_samples_db = int(min_samples_db)
+        if self.X.ndim != 2 or len(self.X) != len(self.jaringan):
+            raise ValueError('X harus 2D dan jumlah barisnya sama dengan jaringan.')
+        if np.intersect1d(self.dev, self.test).size:
+            raise ValueError('Indeks development dan test tidak boleh tumpang tindih.')
+        if self.X.shape[1] < 1 or len(self.dev) <= self.n_components:
+            raise ValueError('Jumlah fitur/sampel tidak cukup untuk PCA yang diminta.')
+        self._cache = {}
+
+    def prepare(self, n_gen=None, seed_lipatan=None):
+        n_gen = self.n_gen if n_gen is None else int(n_gen)
+        seed_lipatan = self.seed if seed_lipatan is None else int(seed_lipatan)
+        key = (n_gen, seed_lipatan)
+        if key in self._cache:
+            return self._cache[key]
+        transform_dev = self.Transformasi(n_gen=n_gen).fit(self.X[self.dev])
+        Zd = transform_dev.transform(self.X[self.dev])
+        n_pc = min(self.n_components, Zd.shape[1], len(Zd)-1)
+        pca_dev = PCA(n_components=n_pc, random_state=self.seed).fit(Zd)
+        Pd = pca_dev.transform(Zd)
+        hasil = {'ref': (Zd, Pd), 'lipat': [], 'transform_dev': transform_dev,
+                 'pca_dev': pca_dev}
+        splitter = StratifiedKFold(n_splits=self.n_fold, shuffle=True,
+                                   random_state=seed_lipatan)
+        for a, b in splitter.split(self.dev, self.jaringan[self.dev]):
+            tr = self.Transformasi(n_gen=n_gen).fit(self.X[self.dev[a]])
+            Zt = tr.transform(self.X[self.dev[a]])
+            Zv = tr.transform(self.X[self.dev[b]])
+            npc = min(self.n_components, Zt.shape[1], len(Zt)-1)
+            pca = PCA(n_components=npc, random_state=self.seed).fit(Zt)
+            hasil['lipat'].append({'a': a, 'b': b, 'Zt': Zt, 'Zv': Zv,
+                                   'Pt': pca.transform(Zt), 'Pv': pca.transform(Zv)})
+        self._cache[key] = hasil
+        return hasil
+
+    def run(self, metode='kmeans', k=4, npc=20, n_gen=None, seed_lipatan=None,
+            db_faktor_eps=1.0, db_min_samples=None):
+        if metode not in {'kmeans', 'ward', 'single', 'gmm', 'dbscan'}:
+            raise ValueError(f'Metode tidak dikenal: {metode}')
+        ms = self.min_samples_db if db_min_samples is None else int(db_min_samples)
+        h = self.prepare(n_gen=n_gen, seed_lipatan=seed_lipatan)
+        Zd, Pd = h['ref']
+        ruang_ref = Zd if npc is None else ruang(Pd, npc)
+        if metode == 'dbscan':
+            ref = ModelDBSCAN(ms, db_faktor_eps).fit(ruang_ref).labels_
+        else:
+            ref = bagi_klaster(metode, ruang_ref, k, seed=self.seed)
+        rows = []
+        for fold_no, L in enumerate(h['lipat'], 1):
+            Tt, Tv = (L['Zt'], L['Zv']) if npc is None else (L['Pt'], L['Pv'])
+            St, Sv = ruang(Tt, npc), ruang(Tv, npc)
+            if metode == 'dbscan':
+                model = ModelDBSCAN(ms, db_faktor_eps).fit(St)
+                lv = model.predict(Sv)
+            else:
+                lt = bagi_klaster(metode, St, k, seed=self.seed)
+                lv = tetapkan(St, lt, Sv)
+            valid = lv != -1
+            n_k = len(np.unique(lv[valid]))
+            row = {'fold': fold_no, 'n_klaster': n_k,
+                   'pct_noise': float((~valid).mean()*100),
+                   'ari_ref': adjusted_rand_score(ref[L['b']], lv),
+                   'ari_jaringan': adjusted_rand_score(self.jaringan[self.dev[L['b']]], lv),
+                   'nmi_jaringan': normalized_mutual_info_score(self.jaringan[self.dev[L['b']]], lv),
+                   'sil': np.nan, 'db': np.nan, 'ch': np.nan}
+            if n_k > 1 and valid.sum() > n_k:
+                row.update(sil=silhouette_score(Sv[valid], lv[valid]),
+                           db=davies_bouldin_score(Sv[valid], lv[valid]),
+                           ch=calinski_harabasz_score(Sv[valid], lv[valid]))
+            rows.append(row)
+        import pandas as pd
+        return pd.DataFrame(rows)

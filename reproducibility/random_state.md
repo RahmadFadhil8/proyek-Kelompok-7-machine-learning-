@@ -1,11 +1,31 @@
 # Random State dan Reproducibility
 
-- Seed utama proyek: `42`.
-- Development/test split: `train_test_split(..., random_state=42, stratify=jaringan)`.
-- Stratified 5-fold CV utama: `shuffle=True`, `random_state=42`.
-- K-Means baseline: `random_state=42`, `n_init=10`.
-- PCA: `random_state=42` (parameter dicantumkan meskipun solver dapat deterministik pada konfigurasi tertentu).
-- Uji kestabilan mengulang eksperimen dengan seed berbeda sesuai notebook (misalnya seed 1–5 atau seed konfirmasi M4/M6).
-- M6 menggunakan seed tuning dan seed konfirmasi yang didefinisikan pada notebook sumber.
+## Seed utama
 
-Seed yang berbeda pada eksperimen robustness bukan kesalahan; tujuannya mengukur sensitivitas hasil terhadap pengacakan. Untuk mereproduksi satu eksperimen, gunakan seed dan konfigurasi yang tercatat di notebook tersebut.
+- Seed utama proyek: `42`.
+- Pembagian development dan locked test menggunakan `train_test_split`
+  dengan `random_state=42` dan stratifikasi berdasarkan label jaringan.
+- Stratified 5-fold cross-validation menggunakan `shuffle=True` dan
+  `random_state=42`.
+- K-Means baseline menggunakan `random_state=42` dan `n_init=10`.
+- PCA dan proses lain yang menerima parameter random state mengikuti nilai
+  yang ditetapkan pada notebook terkait.
+
+## Milestone 6
+
+Konfigurasi M6 yang tersimpan mencatat:
+- `seed = 42`
+- `seed_tuning = 42`
+- `seeds_konfirmasi = [7, 13, 21]`
+
+Konfigurasi lengkap dapat dilihat di
+`reproducibility/m6_konfigurasi_eksperimen.json`.
+
+## Catatan
+
+Seed yang berbeda pada eksperimen konfirmasi atau robustness memang digunakan
+untuk memeriksa sensitivitas hasil terhadap pengacakan. Untuk mereproduksi
+eksperimen tertentu, gunakan seed, pembagian data, parameter, dan versi paket
+yang tercatat pada konfigurasi serta notebook eksperimen tersebut.
+
+Jangan menggunakan locked test set untuk tuning atau pemilihan model.

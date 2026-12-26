@@ -1,33 +1,38 @@
 # Project Overview
 
-## Ringkasan
+## Ringkasan proyek
 
-Project B15 mengeksplorasi pola ekspresi gen pada cell line kanker menggunakan reduksi dimensi dan clustering. Data ekspresi CCLE diproses menjadi fitur PCA; GDSC menyediakan metadata jaringan dan pengukuran respons obat untuk evaluasi eksternal serta analisis hilir.
+Project B15 mengkaji karakteristik ekspresi gen berdasarkan sampel cell line kanker melalui reduksi dimensi dan clustering. Data ekspresi gen CCLE menjadi sumber fitur utama. Metadata jaringan asal dan respons obat dari GDSC digunakan untuk evaluasi eksternal serta analisis hilir.
 
-## Alur proyek
+## Alur pengerjaan
 
-1. **Data understanding dan EDA:** memahami struktur GDSC/CCLE, distribusi variabel, missing values, dan kualitas pencocokan cell line.
-2. **Preprocessing:** filter gen aktif, log transform, seleksi gen varians tertinggi, standardisasi, dan PCA.
-3. **Baseline dan kandidat:** K-Means, Ward, DBSCAN, dan GMM; Single Linkage ditambahkan sebagai kandidat ekstra.
-4. **Evaluation design:** development/test split terstratifikasi; 5-fold CV pada development; test dipertahankan sebagai locked test.
-5. **Feature analysis (M3):** analisis karakteristik fitur, rekayasa fitur, seleksi korelasi, dan eksperimen konfigurasi fitur.
-6. **Advanced model (M4):** uji representasi domain-specific dan clustering dua tahap.
-7. **Diagnostic analysis (M5):** diagnosis per sampel/segmen, sensitivitas K, silhouette plot, learning curve, dan robustness.
-8. **Hyperparameter tuning (M6):** Optuna TPE, pencarian parameter, konfirmasi pada seed baru, dan seleksi model.
-9. **Model comparison/final evaluation:** membandingkan kualitas internal, stabilitas, kesesuaian jaringan, ukuran cluster/noise, serta hasil analisis respons obat.
+1. **Data understanding dan EDA:** memeriksa struktur, distribusi, nilai hilang, dan kualitas pencocokan cell line.
+2. **Preprocessing:** menyaring gen aktif, menerapkan transformasi `log2(TPM + 1)`, memilih gen bervariansi tinggi, melakukan standardisasi, dan PCA.
+3. **Baseline:** membangun K-Means sebagai titik pembanding awal.
+4. **Candidate models:** membandingkan K-Means, Ward, DBSCAN, Gaussian Mixture Model, dan eksperimen Single Linkage.
+5. **Eksperimen lanjutan:** menganalisis variasi fitur, feature engineering/selection, dan pendekatan clustering lanjutan pada milestone terkait.
+6. **Diagnostic analysis dan tuning:** mengevaluasi kualitas cluster, sensitivitas parameter, stabilitas, dan pencarian hyperparameter.
+7. **Evaluasi akhir:** menilai model final pada data evaluasi yang disediakan serta menyusun profil cluster dan analisis kesalahan.
 
-## Prinsip evaluasi
+## Desain evaluasi
 
-- Silhouette dan Davies–Bouldin: kualitas struktur internal.
-- ARI konsistensi: kestabilan partisi antar-run/fold.
-- ARI dan NMI terhadap jaringan: kesesuaian eksternal, bukan target training.
-- Jumlah cluster dan noise: penting khususnya untuk DBSCAN.
-- `LN_IC50`: analisis hilir, bukan input clustering.
+- Development set terdiri dari 496 sampel dan locked test set terdiri dari 125 sampel pada konfigurasi proyek.
+- Development set digunakan untuk cross-validation dan pemilihan model.
+- Cross-validation utama menggunakan Stratified 5-Fold dengan seed 42.
+- Locked test set dipertahankan untuk evaluasi akhir dan tidak digunakan untuk tuning.
+- Silhouette dan Davies–Bouldin digunakan untuk melihat struktur internal cluster.
+- ARI/NMI terhadap jaringan digunakan sebagai evaluasi eksternal, bukan target pembentukan cluster.
+- `LN_IC50` digunakan untuk analisis respons obat setelah clustering.
 
-## Temuan awal UTS
+## Konfigurasi baseline dan M6
 
-Pada evaluasi lanjutan UTS (K=4, 20 PC, stratified 5-fold CV), K-Means menjadi pilihan seimbang: konsistensi ARI 0,981 ± 0,032, ARI jaringan 0,186 ± 0,014, dan NMI jaringan 0,450 ± 0,022, dengan rata-rata empat cluster dan tanpa noise. DBSCAN memiliki Silhouette tertinggi (0,337 ± 0,024) dan DBI terendah (1,054 ± 0,070), tetapi rata-rata hanya dua cluster dan NMI jaringan lebih rendah (0,292 ± 0,006). Nilai ini adalah hasil tahap evaluasi UTS dan tidak boleh disamakan dengan eksperimen awal K=9 atau hasil milestone lanjutan.
+Konfigurasi baseline awal menggunakan K-Means dengan 2.000 gen, 20 komponen PCA, dan K=4. Pada konfigurasi tuning M6 yang tersimpan, model final tercatat sebagai **K-Means (tuned)** dengan 2.000 gen, korelasi 0,7, 35 komponen PCA, K=6, `k-means++`, dan `n_init=25`. Kedua konfigurasi tersebut berasal dari tahap eksperimen berbeda dan tidak boleh dianggap sebagai parameter yang sama.
 
-## Catatan reproduksibilitas
+## Struktur hasil
 
-Notebook tambahan M3–M6 dipertahankan dari sumber milestone yang diberikan. Jalankan sel secara berurutan. Beberapa eksperimen tuning/validasi dapat memerlukan waktu komputasi yang panjang dan dependensi tambahan seperti Optuna.
+- `results/tables/`: tabel hasil eksperimen.
+- `results/figures/`: visualisasi.
+- `results/evaluation/`: artefak evaluasi.
+- `results/error_analysis/`: hasil analisis kesalahan.
+- `models/`: konfigurasi dan artefak model.
+- `reproducibility/`: catatan lingkungan, seed, konfigurasi, dan instruksi eksekusi.

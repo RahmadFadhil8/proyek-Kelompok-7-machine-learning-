@@ -1,0 +1,6 @@
+,Fold,Silhouette (data validasi),ARI vs partisi acuan,Davies-Bouldin,ARI vs jaringan
+0,Fold 1,0.265,1.0,1.372,0.199
+1,Fold 2,0.307,1.0,1.228,0.203
+2,Fold 3,0.308,1.0,1.204,0.173
+3,Fold 4,0.27,0.926,1.328,0.175
+4,Fold 5,0.261,0.977,1.336,0.181

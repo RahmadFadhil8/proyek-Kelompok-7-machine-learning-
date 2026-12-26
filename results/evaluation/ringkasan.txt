@@ -1,0 +1,95 @@
+== MODEL FINAL ==
+K-Means (tuned) {'algo': 'kmeans', 'n_gen': 2000, 'korelasi': 0.7, 'n_pc': 35, 'whiten': False, 'K': 6, 'init': 'k-means++', 'n_init': 25}
+
+== CLUSTER ==
+{0: 'C0: LUNG (32%)', 1: 'C1: LARGE_INTESTINE (37%)', 2: 'C2: SKIN (96%)', 3: 'C3: LUNG (46%)', 4: 'C4: HAEMATOPOIETIC_AND_LYM (100%)', 5: 'C5: CENTRAL_NERVOUS_SYSTEM (24%)'}
+
+== EVALUASI AKHIR ==
+                            n  AMI_padat    NMI  NMI_padat  Silhouette_acuan  DBI_acuan
+Final - development     496.0      0.310  0.478      0.341             0.261      1.410
+Final - test            125.0      0.320  0.557      0.440             0.294      1.304
+Baseline - development  496.0      0.201  0.398      0.220             0.269      1.392
+Baseline - test         125.0      0.181  0.437      0.270             0.302      1.250
+
+== IMPORTANCE PC ==
+ PC  varians  importance  eta2_jaringan
+PC2    0.101       0.333          0.643
+PC1    0.149       0.305          0.791
+PC3    0.065       0.178          0.394
+PC4    0.029       0.062          0.723
+PC9    0.017       0.022          0.505
+
+== GEN PENANDA ==
+                          cluster  peringkat         ensembl  selisih_z     simbol
+                   C0: LUNG (32%)          1 ENSG00000138271       1.66      GPR87
+                   C0: LUNG (32%)          2 ENSG00000136155       1.54       SCEL
+                   C0: LUNG (32%)          3 ENSG00000175315       1.50       CST6
+                   C0: LUNG (32%)          4 ENSG00000137440       1.47     FGFBP1
+                   C0: LUNG (32%)          5 ENSG00000181143       1.42      MUC16
+        C1: LARGE_INTESTINE (37%)          1 ENSG00000184012       1.84    TMPRSS2
+        C1: LARGE_INTESTINE (37%)          2 ENSG00000233041       1.75      PHGR1
+        C1: LARGE_INTESTINE (37%)          3 ENSG00000108375       1.70      RNF43
+        C1: LARGE_INTESTINE (37%)          4 ENSG00000173467       1.67       AGR3
+        C1: LARGE_INTESTINE (37%)          5 ENSG00000160182       1.66       TFF1
+                   C2: SKIN (96%)          1 ENSG00000160307       4.11      S100B
+                   C2: SKIN (96%)          2 ENSG00000185664       3.57       PMEL
+                   C2: SKIN (96%)          3 ENSG00000107165       3.09      TYRP1
+                   C2: SKIN (96%)          4 ENSG00000145040       3.09       UCN2
+                   C2: SKIN (96%)          5 ENSG00000102575       2.83       ACP5
+                   C3: LUNG (46%)          1 ENSG00000130294       2.14      KIF1A
+                   C3: LUNG (46%)          2 ENSG00000100604       1.88       CHGA
+                   C3: LUNG (46%)          3 ENSG00000130477       1.84     UNC13A
+                   C3: LUNG (46%)          4 ENSG00000165821       1.81      SALL2
+                   C3: LUNG (46%)          5 ENSG00000072832       1.75      CRMP1
+C4: HAEMATOPOIETIC_AND_LYM (100%)          1 ENSG00000072818       2.20      ACAP1
+C4: HAEMATOPOIETIC_AND_LYM (100%)          2 ENSG00000168421       2.15       RHOH
+C4: HAEMATOPOIETIC_AND_LYM (100%)          3 ENSG00000102879       2.11     CORO1A
+C4: HAEMATOPOIETIC_AND_LYM (100%)          4 ENSG00000162511       2.11     LAPTM5
+C4: HAEMATOPOIETIC_AND_LYM (100%)          5 ENSG00000147168       2.10      IL2RG
+ C5: CENTRAL_NERVOUS_SYSTEM (24%)          1 ENSG00000231290       1.66 APCDD1L-DT
+ C5: CENTRAL_NERVOUS_SYSTEM (24%)          2 ENSG00000113083       1.64        LOX
+ C5: CENTRAL_NERVOUS_SYSTEM (24%)          3 ENSG00000106366       1.64   SERPINE1
+ C5: CENTRAL_NERVOUS_SYSTEM (24%)          4 ENSG00000198796       1.59      ALPK2
+ C5: CENTRAL_NERVOUS_SYSTEM (24%)          5 ENSG00000148848       1.57     ADAM12
+
+== ERROR PER SEGMEN ==
+                      silhouette  beda_dari_dominan
+set         kelompok                               
+development Darah          0.348              0.000
+            Padat          0.184              0.630
+test        Darah          0.400              0.000
+            Padat          0.217              0.606
+
+== ROBUSTNESS ==
+                                 uji  n  ARI_rata  ARI_sd  ARI_min
+              Seed inisialisasi (10) 10     0.935   0.049    0.812
+            Subsampel latih 80% (30) 30     0.896   0.062    0.679
+Noise multiplikatif TPM sd=0.05 (10) 10     1.000   0.000    1.000
+ Noise multiplikatif TPM sd=0.1 (10) 10     0.999   0.002    0.995
+Noise multiplikatif TPM sd=0.25 (10) 10     0.994   0.005    0.986
+                        n_gen = 1000  1     0.914   0.000    0.914
+                        n_gen = 3000  1     0.941   0.000    0.941
+                           n_pc = 30  1     0.981   0.000    0.981
+                           n_pc = 40  1     0.952   0.000    0.952
+                               K = 5  1     0.909   0.000    0.909
+                               K = 7  1     0.772   0.000    0.772
+
+== REPRODUCIBILITY ==
+{
+ "python": "3.11.5",
+ "os": "Windows-10-10.0.26300-SP0",
+ "seed": 42,
+ "versi": {
+  "numpy": "2.2.5",
+  "pandas": "2.2.3",
+  "sklearn": "1.6.1",
+  "scipy": "1.15.2",
+  "matplotlib": "3.11.2",
+  "optuna": "5.1.0"
+ },
+ "sha256": {
+  "GDSC_DATASET.csv": "1f6e5588b004153e7ae8a35bd3ad1b15ca1ddf2016738b6afb796874f844770a",
+  "CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz": "612d2e6087364fa89d57e22676a1429f58fa3bf001dfbbe1b16addb9102c651b"
+ },
+ "ARI_latih_ulang": 1.0
+}

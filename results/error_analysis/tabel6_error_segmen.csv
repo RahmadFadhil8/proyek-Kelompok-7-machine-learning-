@@ -1,5 +1,0 @@
-set,kelompok,n,sil_rata,prop_negatif,prop_beda_dominan
-development,Darah,82,0.4209744,0.0,0.0
-development,Padat,414,0.2383187,0.007246376811594203,0.7463768115942029
-test,Darah,21,0.48838973,0.0,0.0
-test,Padat,104,0.26489574,0.019230769230769232,0.75

@@ -1,0 +1,5 @@
+,Cluster,Jumlah sel,Persen,Silhouette rata-rata,Jumlah jaringan,Jaringan dominan
+0,0,72,14.5,0.247,14,"LUNG (44%), AUTONOMIC_GANGLIA (11%), BONE (7%)"
+1,1,82,16.5,0.421,1,HAEMATOPOIETIC_AND_LYMPHOID_TISSUE (100%)
+2,2,187,37.7,0.232,14,"LUNG (21%), LARGE_INTESTINE (16%), BREAST (15%)"
+3,3,155,31.2,0.241,19,"LUNG (21%), CENTRAL_NERVOUS_SYSTEM (17%), SKIN (17%)"

@@ -1,30 +1,52 @@
 # Run Instructions
 
-## Persiapan
+## 1. Persiapan
 
-1. Jalankan terminal dari folder root `Project tugas ML`.
-2. Buat dan aktifkan virtual environment.
-3. Install dependensi: `pip install -r requirements.txt`.
-4. Pastikan file GDSC dan CCLE tersedia di `data/raw/`.
-5. Jalankan `jupyter lab` dari root project. Notebook akan mencari root project melalui folder `src` dan `data`.
+1. Buka terminal pada direktori root `Project tugas ML`.
+2. Siapkan virtual environment dan install paket:
 
-## Urutan notebook
+   ```bash
+   python -m venv .venv
 
-1. `01_data_understanding.ipynb`
-2. `02_eda.ipynb`
-3. `03_preprocessing.ipynb`
-4. `04_baseline_model.ipynb`
-5. `05_candidate_models.ipynb` — termasuk kandidat tambahan Single Linkage.
-6. `06_advanced_experiments.ipynb` — validasi lanjutan, M3 Feature Analysis, dan M4 Advanced Model.
-7. `07_hyperparameter_tuning.ipynb` — pemilihan K dan M6 Optuna tuning.
-8. `08_model_comparison.ipynb` — perbandingan model dan M5 diagnostic analysis.
-9. `09_final_model_evaluation.ipynb`.
+   # Windows PowerShell
+   .venv\\Scripts\\Activate.ps1
 
-## Catatan
+   # Linux/macOS
+   source .venv/bin/activate
 
-- Jalankan setiap notebook dari atas ke bawah (Run All), jangan melompati sel setup.
-- Notebook milestone M3/M4/M5/M6 menyertakan pipeline dan persiapan datanya sendiri untuk menjaga reproduksibilitas sumber milestone. Karena itu, beberapa notebook dapat membaca ulang dataset.
-- Eksperimen M3/M4/M5/M6 dapat memakan waktu lama.
-- M6 membutuhkan Optuna. Bila belum tersedia: `pip install optuna`.
+   pip install -r requirements.txt
+   ```
+
+3. Pastikan dataset tersedia pada `data/raw/`:
+   - `GDSC_DATASET.csv`
+   - `CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz`
+
+4. Jalankan JupyterLab dari direktori root:
+
+   ```bash
+   jupyter lab
+   ```
+
+## 2. Urutan notebook
+
+Jalankan notebook berikut secara berurutan:
+
+1. `01_data_understanding.ipynb` — memahami struktur dan kualitas dataset.
+2. `02_eda.ipynb` — exploratory data analysis.
+3. `03_preprocessing.ipynb` — pencocokan sampel dan preprocessing ekspresi.
+4. `04_baseline_model.ipynb` — membangun dan mengevaluasi baseline.
+5. `05_candidate_models.ipynb` — membandingkan kandidat clustering, termasuk Single Linkage.
+6. `06_advanced_experiments.ipynb` — eksperimen lanjutan, feature analysis/engineering, dan variasi model.
+7. `07_hyperparameter_tuning.ipynb` — tuning hyperparameter menggunakan Optuna dan evaluasi terkait.
+8. `08_model_comparison.ipynb` — perbandingan model dan analisis diagnostik.
+9. `09_final_model_evaluation.ipynb` — evaluasi akhir dan analisis hasil model final.
+
+## 3. Hal yang perlu diperhatikan
+
+- Jalankan setiap notebook dari atas ke bawah; jangan melompati sel setup.
+- Gunakan kernel dari virtual environment yang sudah dipasangi `requirements.txt`.
+- Jalankan notebook dari direktori root proyek agar path relatif menuju `data/`, `src/`, `results/`, dan `models/` konsisten.
+- Beberapa notebook dapat memuat ulang data atau menjalankan eksperimen berulang sehingga membutuhkan waktu dan memori cukup besar.
+- M6 membutuhkan Optuna.
 - Jangan gunakan locked test set untuk tuning atau pemilihan model.
-- Hasil CSV/plot yang dihasilkan notebook akan disimpan relatif terhadap working directory notebook/kernel.
+- Hasil eksperimen akan disimpan ke subfolder `results/`, sedangkan konfigurasi dan artefak model disimpan pada `models/` atau `reproducibility/` sesuai fungsi masing-masing.

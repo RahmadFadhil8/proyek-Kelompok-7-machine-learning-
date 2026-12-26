@@ -1,0 +1,4 @@
+model,selisih_ami_padat,fold_menang,ambang_SD_baseline,layak,lolos
+K-Means (tuned),0.0862584898105976,15,0.02949143381964935,True,True
+Gaussian Mixture (tuned),0.056479369760154816,14,0.02949143381964935,False,False
+Agglomerative (tuned),0.002391834458921799,7,0.02949143381964935,True,False

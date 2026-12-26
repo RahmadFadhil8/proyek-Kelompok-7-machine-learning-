@@ -1,16 +1,37 @@
-Python: 3.11 (disarankan; sesuaikan dengan versi lingkungan eksekusi)
-Core:
-- numpy
-- pandas
-- scipy
-- scikit-learn
-- matplotlib
-- seaborn
-Notebook: jupyterlab, ipykernel
-Hyperparameter tuning M6: optuna
-File spreadsheet: openpyxl
+ # Lingkungan eksperimen Project B15
 
-Instalasi lengkap: pip install -r requirements.txt
-Versi paket aktual dapat dicatat dengan:
+## Versi acuan
+- Python: 3.11.5 (tercatat pada konfigurasi eksperimen M6)
+- scikit-learn: 1.6.1
+- Optuna: 5.1.0
+
+## Dependensi utama
+Daftar paket dan versi yang disarankan tersedia di `requirements.txt`:
+NumPy, pandas, SciPy, scikit-learn, Matplotlib, seaborn, Optuna, joblib,
+JupyterLab, ipykernel, dan openpyxl.
+
+## Membuat lingkungan
+```bash
+python -m venv .venv
+
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+
+# Linux/macOS
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Mencatat lingkungan aktual
+Setelah dependensi terpasang, catat versi Python dan paket yang benar-benar
+digunakan pada komputer eksperimen:
+
+```bash
 python --version
-pip freeze > reproducibility/pip-freeze.txt
+python -m pip freeze > reproducibility/pip-freeze.txt
+```
+
+`pip-freeze.txt` bersifat lokal dan tidak disertakan sebagai konfigurasi
+bersama karena hasilnya bergantung pada lingkungan masing-masing.

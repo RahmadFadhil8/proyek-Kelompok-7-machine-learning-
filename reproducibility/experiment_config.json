@@ -1,22 +1,39 @@
 {
   "project_id": "B15",
-  "random_state": 42,
-  "test_size": 0.2,
-  "development_samples": 496,
-  "locked_test_samples": 125,
-  "cv": {
-    "type": "StratifiedKFold",
-    "n_splits": 5,
-    "shuffle": true,
-    "random_state": 42
+  "project_title": "Karakteristik Ekspresi Gen Berdasarkan Sampel (Reduksi Dimensi dan Pencarian Pola)",
+  "learning_type": "unsupervised_learning",
+  "data": {
+    "expression_dataset": "data/raw/CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz",
+    "drug_response_dataset": "data/raw/GDSC_DATASET.csv",
+    "expression_source_role": "clustering_features",
+    "gdsc_role": [
+      "external_tissue_metadata",
+      "downstream_drug_response_analysis"
+    ],
+    "drug_response_measure": "LN_IC50",
+    "drug_grouping_key": "DRUG_ID"
   },
-  "expression": {
+  "preprocessing_reference": {
     "active_gene_tpm_threshold": 1,
     "active_gene_min_sample_fraction": 0.1,
-    "transform": "log2(TPM+1)",
-    "top_variable_genes": 2000,
+    "expression_transform": "log2(TPM + 1)",
+    "top_variable_genes_initial": 2000,
     "scaler": "StandardScaler",
-    "pca_components": 20
+    "baseline_pca_components": 20
+  },
+  "evaluation_design": {
+    "split": "train_test_split",
+    "test_size": 0.2,
+    "development_samples": 496,
+    "locked_test_samples": 125,
+    "stratify_by": "tissue",
+    "cross_validation": {
+      "type": "StratifiedKFold",
+      "n_splits": 5,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "locked_test_usage": "final_evaluation_only"
   },
   "baseline": {
     "algorithm": "KMeans",
@@ -25,21 +42,38 @@
     "n_init": 10,
     "random_state": 42
   },
-  "candidates": [
+  "candidate_methods": [
+    "K-Means",
     "AgglomerativeClustering-Ward",
     "DBSCAN",
     "GaussianMixture",
     "AgglomerativeClustering-Single"
   ],
-  "drug_response": {
-    "measure": "LN_IC50",
-    "role": "downstream_analysis_only",
-    "grouping_key": "DRUG_ID"
+  "milestone_6": {
+    "model_final": "K-Means (tuned)",
+    "parameter_file": "reproducibility/m6_konfigurasi_eksperimen.json",
+    "all_best_parameters_file": "reproducibility/m6_hyperparameter_terbaik.json",
+    "n_trials": 60,
+    "seed": 42,
+    "seed_tuning": 42,
+    "seeds_konfirmasi": [7, 13, 21],
+    "n_dev": 496,
+    "n_test": 125,
+    "final_parameters": {
+      "algo": "kmeans",
+      "n_gen": 2000,
+      "korelasi": 0.7,
+      "n_pc": 35,
+      "whiten": false,
+      "K": 6,
+      "init": "k-means++",
+      "n_init": 25
+    }
   },
   "notes": [
-    "Development/test split is stratified by tissue label.",
-    "Locked test set must not be used for model selection.",
-    "DBSCAN does not use a predefined k.",
-    "Milestone notebooks may define additional seed sets and tuning search spaces."
+    "Jaringan asal bukan fitur input clustering; digunakan untuk evaluasi eksternal.",
+    "LN_IC50 digunakan untuk analisis hilir dan bukan input clustering.",
+    "Locked test set tidak digunakan untuk pemilihan model atau hyperparameter.",
+    "Parameter baseline dan parameter tuned M6 merupakan konfigurasi dari tahap eksperimen yang berbeda."
   ]
 }

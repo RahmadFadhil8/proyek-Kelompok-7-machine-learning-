@@ -172,3 +172,43 @@ class Transformasi:
         if not np.isfinite(X_new).all() or (X_new < 0).any():
             raise ValueError("X_new harus berisi TPM valid dan tidak negatif.")
         return (np.log2(X_new[:, self.idx_] + 1.0) - self.mean_) / self.scale_
+
+
+def build_clustering_cv_inputs(gdsc, expression, mapping, sample_info,
+                               min_tissue_count=10):
+    """Siapkan X, metadata, dan label stratifikasi dari output preprocessing.
+
+    expression harus berupa DataFrame gen x sampel; mapping adalah hasil
+    map_cell_lines() dengan kolom method/tissue_match.
+    """
+    import numpy as np
+    import pandas as pd
+    required_map = {'COSMIC_ID', 'ccle_sample', 'tissue_ccle'}
+    missing = required_map - set(mapping.columns)
+    if missing:
+        raise KeyError(f'Kolom mapping tidak tersedia: {sorted(missing)}')
+    peta = mapping.copy()
+    peta = peta.rename(columns={'method': 'metode', 'tissue_match': 'tissue_cocok'})
+    if 'metode' not in peta:
+        peta['metode'] = 'tidak_diketahui'
+    if 'tissue_cocok' not in peta:
+        peta['tissue_cocok'] = np.nan
+    peta = peta.sort_values('COSMIC_ID').reset_index(drop=True)
+    if not peta['COSMIC_ID'].is_unique or not peta['ccle_sample'].is_unique:
+        raise ValueError('Pemetaan harus 1:1 berdasarkan COSMIC_ID dan ccle_sample.')
+    X_df = expression.T.loc[peta['ccle_sample']].copy()
+    X = X_df.to_numpy(dtype=np.float32)
+    metadata = peta[['COSMIC_ID', 'ccle_sample', 'tissue_ccle', 'metode', 'tissue_cocok']].copy()
+    info = sample_info.copy()
+    if 'kolom_ccle' in info.columns:
+        info = info.set_index('kolom_ccle')
+    metadata = metadata.join(info[['tissue_major', 'hemato']], on='ccle_sample', validate='one_to_one')
+    if metadata['tissue_ccle'].isna().any():
+        raise ValueError('Ada label tissue_ccle yang kosong.')
+    counts = metadata['tissue_ccle'].value_counts()
+    jaringan = metadata['tissue_ccle'].where(
+        metadata['tissue_ccle'].map(counts) >= min_tissue_count, 'LAINNYA'
+    ).to_numpy()
+    ids = peta['COSMIC_ID'].to_numpy()
+    return {'X': X, 'ids': ids, 'metadata_cv': metadata,
+            'jaringan': jaringan, 'peta_cv': peta}

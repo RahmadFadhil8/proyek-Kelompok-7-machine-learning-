@@ -118,63 +118,68 @@ def mean_sd(df, kolom, desimal=3):
     return f"{df[kolom].mean():.{desimal}f} ± {df[kolom].std():.{desimal}f}"
 
 
-# ===== Penyimpanan artefak eksperimen dan evaluasi =====
+# ===== Penyimpanan hasil eksperimen dan evaluasi =====
 from pathlib import Path
 import json
+import joblib
 
 
-def ensure_result_dirs(project_root="."):
-    """Membuat direktori hasil dan model sesuai struktur repository."""
-    root = Path(project_root)
+def ensure_result_dirs(project_root='.'):
+    """Buat struktur direktori output proyek dan kembalikan path-nya."""
+    root = Path(project_root).resolve()
     paths = {
-        "figures": root / "results" / "figures",
-        "tables": root / "results" / "tables",
-        "evaluation": root / "results" / "evaluation",
-        "error_analysis": root / "results" / "error_analysis",
-        "final_model": root / "models" / "final_model",
+        'figures': root / 'results' / 'figures',
+        'tables': root / 'results' / 'tables',
+        'evaluation': root / 'results' / 'evaluation',
+        'error_analysis': root / 'results' / 'error_analysis',
+        'final_model': root / 'models' / 'final_model',
+        'model_config': root / 'models' / 'model_config.json',
     }
-    for path in paths.values():
-        path.mkdir(parents=True, exist_ok=True)
+    for key, path in paths.items():
+        if key != 'model_config':
+            path.mkdir(parents=True, exist_ok=True)
     return paths
 
 
-def save_table(dataframe, filename, category="tables", project_root="."):
-    """Simpan DataFrame ke results/{category}/filename."""
+def save_table(data, filename, project_root='.', folder='tables', index=True):
+    """Simpan DataFrame/Series ke results/{folder}/ sebagai CSV."""
+    import pandas as pd
     paths = ensure_result_dirs(project_root)
-    if category not in {"tables", "evaluation", "error_analysis"}:
-        raise ValueError("category harus tables, evaluation, atau error_analysis.")
-    destination = paths[category] / filename
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    dataframe.to_csv(destination, index=True)
-    return destination
+    if folder not in {'tables', 'evaluation', 'error_analysis'}:
+        raise ValueError('folder harus tables, evaluation, atau error_analysis.')
+    path = paths[folder] / filename
+    if not path.suffix:
+        path = path.with_suffix('.csv')
+    if isinstance(data, pd.Series):
+        data = data.to_frame()
+    data.to_csv(path, index=index)
+    return path
 
 
-def save_figure(figure, filename, project_root=".", dpi=150, bbox_inches="tight"):
-    """Simpan figure ke results/figures."""
-    destination = ensure_result_dirs(project_root)["figures"] / filename
-    figure.savefig(destination, dpi=dpi, bbox_inches=bbox_inches)
-    return destination
+def save_figure(fig, filename, project_root='.', dpi=300, bbox_inches='tight'):
+    """Simpan figure Matplotlib ke results/figures/."""
+    paths = ensure_result_dirs(project_root)
+    path = paths['figures'] / filename
+    if not path.suffix:
+        path = path.with_suffix('.png')
+    fig.savefig(path, dpi=dpi, bbox_inches=bbox_inches)
+    return path
 
 
-def save_json(data, filename, category="evaluation", project_root="."):
-    """Simpan konfigurasi atau ringkasan JSON ke folder hasil/model."""
-    root = Path(project_root)
-    if category == "model":
-        destination = root / "models" / filename
-        destination.parent.mkdir(parents=True, exist_ok=True)
-    else:
-        paths = ensure_result_dirs(project_root)
-        if category not in {"evaluation", "error_analysis"}:
-            raise ValueError("category harus evaluation, error_analysis, atau model.")
-        destination = paths[category] / filename
-    with destination.open("w", encoding="utf-8") as file:
-        json.dump(data, file, indent=2, ensure_ascii=False, default=str)
-    return destination
+def save_json(data, filename='model_config.json', project_root='.'):
+    """Simpan konfigurasi/metadata JSON ke models/model_config.json atau evaluation."""
+    paths = ensure_result_dirs(project_root)
+    path = paths['model_config'] if filename == 'model_config.json' else paths['evaluation'] / filename
+    with path.open('w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2, default=str)
+    return path
 
 
-def save_model(model, filename, project_root="."):
-    """Simpan estimator/pipeline final sebagai file joblib."""
-    import joblib
-    destination = ensure_result_dirs(project_root)["final_model"] / filename
-    joblib.dump(model, destination)
-    return destination
+def save_model(model, filename, project_root='.'):
+    """Simpan estimator/pipeline terlatih ke models/final_model/."""
+    paths = ensure_result_dirs(project_root)
+    path = paths['final_model'] / filename
+    if not path.suffix:
+        path = path.with_suffix('.joblib')
+    joblib.dump(model, path)
+    return path

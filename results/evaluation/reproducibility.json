@@ -7,7 +7,8 @@
     "pandas": "2.2.3",
     "sklearn": "1.6.1",
     "scipy": "1.15.2",
-    "matplotlib": "3.11.2"
+    "matplotlib": "3.11.2",
+    "optuna": "5.1.0"
   },
   "sha256": {
     "GDSC_DATASET.csv": "1f6e5588b004153e7ae8a35bd3ad1b15ca1ddf2016738b6afb796874f844770a",

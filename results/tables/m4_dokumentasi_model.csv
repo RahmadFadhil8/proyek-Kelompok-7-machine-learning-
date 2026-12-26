@@ -1,0 +1,5 @@
+Fitur masukan,Perubahan,Gen dipakai,Dimensi fitur akhir,Nama fitur akhir
+"2.000 gen (log2, standardisasi)",PCA 20 komponen,2000,20,pc_1 ... pc_20
+"2.000 gen (log2, standardisasi)","gen dikelompokkan menjadi 50 modul ko-ekspresi, skor modul distandardisasi",2000,50,modul_1 ... modul_50
+"2.000 gen (log2, standardisasi)","filter korelasi |r| >= 0.7, lalu PCA 20 komponen",1652,20,pc_1 ... pc_20
+"2.000 gen (log2, standardisasi)","filter korelasi |r| >= 0.7, lalu 50 modul",1652,50,modul_1 ... modul_50

@@ -1,0 +1,10 @@
+Varian,Dimensi,NMI vs jaringan,Stabilitas (ARI),Silhouette (ruang A)
+"A (pembanding, tanpa engineering)",20,0.450 ± 0.021,0.990 ± 0.021,0.281 ± 0.017
+PCA whitening (semua PC berbobot sama),20,0.342 ± 0.040,0.175 ± 0.142,0.080 ± 0.045
+"Pembobotan parsial PC (alpha = 0,25)",20,0.451 ± 0.022,0.972 ± 0.034,0.280 ± 0.016
+"Pembobotan parsial PC (alpha = 0,5)",20,0.449 ± 0.021,0.933 ± 0.089,0.279 ± 0.018
+Normalisasi L2 vektor PC,20,0.451 ± 0.020,0.979 ± 0.022,0.278 ± 0.017
+Koreksi kovariat teknis (jumlah gen terdeteksi),20,0.442 ± 0.027,0.950 ± 0.065,0.277 ± 0.024
+Modul gen (10 modul),10,0.442 ± 0.021,0.810 ± 0.077,0.272 ± 0.016
+Modul gen (30 modul),30,0.447 ± 0.025,0.848 ± 0.071,0.276 ± 0.017
+Modul gen (50 modul) = konfigurasi B,50,0.451 ± 0.026,0.914 ± 0.053,0.277 ± 0.017

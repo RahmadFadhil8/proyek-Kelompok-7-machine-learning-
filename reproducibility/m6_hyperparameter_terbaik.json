@@ -1,0 +1,33 @@
+{
+  "K-Means": {
+    "algo": "kmeans",
+    "n_gen": 2000,
+    "korelasi": 0.7,
+    "n_pc": 35,
+    "whiten": false,
+    "K": 6,
+    "init": "k-means++",
+    "n_init": 25
+  },
+  "Gaussian Mixture": {
+    "algo": "gmm",
+    "n_gen": 1000,
+    "korelasi": 0.7,
+    "n_pc": 30,
+    "whiten": false,
+    "K": 6,
+    "cov": "spherical",
+    "reg_covar": 8.313152539551125e-05,
+    "n_init": 10
+  },
+  "Agglomerative": {
+    "algo": "agglo",
+    "n_gen": 3000,
+    "korelasi": null,
+    "n_pc": 45,
+    "whiten": false,
+    "K": 4,
+    "linkage": "average",
+    "metric": "cosine"
+  }
+}

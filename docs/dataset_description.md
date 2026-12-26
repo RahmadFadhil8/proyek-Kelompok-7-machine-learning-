@@ -1,37 +1,35 @@
 # Dataset Description
 
-## Project B15
+## Sumber data
 
-Proyek menggunakan dua dataset yang saling melengkapi:
+Proyek menggunakan dua file dataset yang disediakan pada direktori `data/raw/`.
 
-| Dataset | Isi | Unit observasi | Ukuran yang dilaporkan |
+| Dataset | File | Isi | Peran dalam proyek |
 |---|---|---|---|
-| GDSC (`GDSC_DATASET.csv`) | Respons cell line kanker terhadap obat, termasuk `LN_IC50`, serta metadata | Satu pasangan cell line–obat | 242.035 baris, 19 kolom; 969 COSMIC_ID unik |
-| CCLE (`CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz`) | Ekspresi gen dalam TPM | Satu cell line | 1.019 cell line, 57.820 gen |
+| CCLE | `CCLE_RNAseq_rsem_genes_tpm_20180929.txt.gz` | Ekspresi gen dalam satuan TPM | Sumber fitur utama untuk preprocessing, PCA, dan clustering |
+| GDSC | `GDSC_DATASET.csv` | Respons cell line kanker terhadap obat, termasuk `LN_IC50`, serta metadata | Pencocokan cell line, label jaringan untuk evaluasi eksternal, dan analisis respons obat |
 
-Sumber dan ringkasan ini mengikuti *Laporan UTS Milestone (Kelompok 7)*, bagian B. GDSC digunakan untuk respons obat dan metadata; CCLE merupakan sumber utama fitur ekspresi gen.
+## Unit analisis dan pencocokan
 
-## Pencocokan
-
-Unit analisis clustering adalah cell line yang berhasil dicocokkan antara GDSC dan CCLE. Laporan mencatat 621 cell line cocok dari 969 cell line unik GDSC (64,1%). Karena itu, analisis gabungan dapat mengalami bias seleksi dan tidak otomatis mewakili semua cell line.
+Unit analisis clustering adalah cell line yang berhasil dicocokkan antara GDSC dan CCLE. Ringkasan proyek sebelumnya mencatat 621 cell line cocok dari 969 COSMIC_ID unik GDSC. Jumlah sampel aktual dapat bergantung pada tahapan filter dan subset yang digunakan dalam eksperimen.
 
 ## Peran variabel
 
-- **Input clustering:** ekspresi gen CCLE yang telah diproses dan direduksi dengan PCA.
-- **Evaluasi eksternal/interpretasi:** label jaringan asal seperti `tissue_major`/`tissue_ccle`.
-- **Analisis hilir:** `LN_IC50` GDSC, dianalisis per `DRUG_ID`.
-- Metadata jaringan dan respons obat tidak digunakan sebagai input pembentukan cluster.
+- **Fitur clustering:** ekspresi gen CCLE yang telah diproses.
+- **Label jaringan:** digunakan untuk evaluasi eksternal dan interpretasi cluster.
+- **Respons obat (`LN_IC50`):** digunakan untuk analisis hilir per `DRUG_ID`.
+- Label jaringan dan respons obat tidak digunakan sebagai fitur untuk membentuk cluster.
 
-## Preprocessing ekspresi yang direncanakan
+## Acuan preprocessing awal
 
-1. Gen aktif: TPM > 1 pada minimal 10% sampel.
-2. Transformasi `log2(TPM + 1)`.
-3. Memilih 2.000 gen dengan varians tertinggi.
-4. Standardisasi z-score.
-5. PCA, dengan 20 PC sebagai representasi utama pada eksperimen awal.
+1. Filter gen aktif: TPM > 1 pada minimal 10% sampel.
+2. Transformasi ekspresi: `log2(TPM + 1)`.
+3. Seleksi awal: 2.000 gen dengan varians tertinggi.
+4. Standardisasi fitur.
+5. Reduksi dimensi menggunakan PCA; baseline awal menggunakan 20 komponen.
 
-Laporan mencatat 19.809 gen lolos filter aktif. Angka aktual dapat berbeda antar eksperimen apabila filter dihitung hanya pada subset training fold, sebagaimana pipeline validasi yang mencegah kebocoran data.
+Tahap tuning lanjutan dapat menguji jumlah gen dan komponen PCA yang berbeda. Karena itu, konfigurasi aktual setiap eksperimen perlu merujuk notebook dan file konfigurasi milestone terkait.
 
-## Batasan
+## Catatan penggunaan
 
-Analisis terbatas pada dua sumber tersebut dan cell line yang berhasil dicocokkan. Hasil tidak otomatis berlaku pada populasi pasien atau dataset lain. Perbedaan statistik `LN_IC50` bukan bukti kausalitas atau efektivitas klinis.
+Dataset mentah disimpan di `data/raw/`. Direktori `data/processed/` dan `data/external/` disediakan untuk data turunan atau data tambahan bila diperlukan. Jangan menimpa dataset mentah dengan hasil preprocessing.
