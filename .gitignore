@@ -12,14 +12,6 @@ env/
 .ipynb_checkpoints/
 *.nbconvert.ipynb
 
-# Generated outputs / models
-outputs/
-artifacts/
-models/*.pkl
-models/*.joblib
-*.joblib
-*.pkl
-
 # Local environment and logs
 .env
 .DS_Store

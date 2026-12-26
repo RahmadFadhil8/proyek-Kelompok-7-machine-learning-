@@ -14,9 +14,6 @@ Project ini menerapkan unsupervised learning untuk mereduksi data ekspresi gen C
 ## Struktur proyek
 
 ```text
-## Struktur proyek
-
-```text
 .
 ├── data/
 │   ├── raw/
@@ -58,6 +55,7 @@ Project ini menerapkan unsupervised learning untuk mereduksi data ekspresi gen C
 │   └── error_analysis/
 ├── models/
 │   ├── final_model/
+│   │   └── model_final.joblib
 │   └── model_config.json
 ├── reproducibility/
 ├── docs/
@@ -116,6 +114,44 @@ Beberapa eksperimen lanjutan, khususnya validasi dan tuning Optuna, membutuhkan 
 
 File konfigurasi M6 yang tersedia mencatat K-Means tuned sebagai model final dengan 2.000 gen, 35 komponen PCA, dan 6 cluster. Periksa `reproducibility/m6_konfigurasi_eksperimen.json` serta `reproducibility/m6_hyperparameter_terbaik.json` untuk rincian konfigurasi tuning.
 
+### Model final
+
+Model final yang digunakan adalah K-Means tuned dengan konfigurasi:
+
+- Jumlah gen: 2.000
+- Filter korelasi: 0,7
+- Jumlah komponen PCA: 35
+- Jumlah cluster: 6
+- Inisialisasi: k-means++
+- n_init: 25
+
+Artefak model tersimpan di `models/final_model/model_final.joblib`.
+
+Konfigurasi eksperimen tuning dapat dilihat pada folder
+`reproducibility/`, sedangkan hasil evaluasi model dapat dilihat
+pada folder `results/`.
+
+
+## Memuat model final
+
+Model final dapat dimuat menggunakan `joblib` dari direktori utama proyek.
+
+```python
+import joblib
+
+# Import kelas khusus yang digunakan oleh model
+from src.feature_selection import SeleksiGen
+from src.models import Klaster
+
+# Memuat model final
+model_final = joblib.load(
+    "models/final_model/model_final.joblib"
+)
+```
+
+Pastikan dependensi pada `requirements.txt` sudah diinstal
+sebelum memuat model.
+
 ## Dokumentasi eksperimen
 
 Folder `experiments/` digunakan untuk mendokumentasikan skenario, konfigurasi, hasil, analisis, dan kesimpulan dari setiap tahapan eksperimen.
@@ -134,5 +170,4 @@ Setiap subfolder memiliki file `README.md` sebagai dokumentasi eksperimennya.
 - `docs/project_overview.md`: gambaran umum alur proyek.
 - `docs/problem_formulation.md`: masalah, tujuan, pendekatan, dan batasan.
 - `docs/dataset_description.md`: deskripsi dan peran dataset.
-- `docs/references.md`: referensi dataset dan metode.
 - `reproducibility/run_instructions.md`: petunjuk menjalankan notebook.
