@@ -21,9 +21,9 @@
   "n_dev": 496,
   "n_test": 125,
   "menit_tuning": {
-    "K-Means": 4.874731491669081,
-    "Gaussian Mixture": 5.154725318332202,
-    "Agglomerative": 3.291584483332311
+    "K-Means": 5.036483736666074,
+    "Gaussian Mixture": 5.472819393329943,
+    "Agglomerative": 3.4672742533342293
   },
   "versi": {
     "python": "3.11.5",
